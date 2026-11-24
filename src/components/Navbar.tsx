@@ -73,6 +73,10 @@ export default function Navbar() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  if (pathname?.startsWith('/maintenance')) {
+    return null;
+  }
+
   return (
     <header className="header">
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

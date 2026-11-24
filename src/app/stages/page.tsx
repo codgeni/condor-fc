@@ -5,13 +5,13 @@ import { useState, useEffect } from 'react';
 import { Calendar, Phone, Mail, MapPin, CheckCircle, Clock, User, PhoneCall, AlertTriangle, Loader2, Award } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { fetchStages, StageSession, fetchSiteContent, SiteContent, DEFAULT_SITE_CONTENT, getInitialStages, getInitialSiteContent } from '@/lib/dataService';
-import { 
-  sanitizeFormRecord, 
-  checkRateLimit, 
-  validatePhone, 
-  validateBirthDate, 
-  validateFutureDate, 
-  validateRequired 
+import {
+  sanitizeFormRecord,
+  checkRateLimit,
+  validatePhone,
+  validateBirthDate,
+  validateFutureDate,
+  validateRequired
 } from '@/lib/security';
 import { useConfirmPoster } from '@/components/ui/ConfirmPosterModal';
 
@@ -25,7 +25,7 @@ export default function Stages() {
   const [rdvFormData, setRdvFormData] = useState({
     parentNom: '', enfantNom: '', tel: '', date: '', heure: '', raison: 'Inscription académique'
   });
-  
+
   const [stageSubmitted, setStageSubmitted] = useState(false);
   const [rdvSubmitted, setRdvSubmitted] = useState(false);
   const [stageErrors, setStageErrors] = useState<string[]>([]);
@@ -78,7 +78,7 @@ export default function Stages() {
       setStageErrors(errors);
       return;
     }
-    
+
     // 2. Protection anti-flood
     const rateCheck = checkRateLimit('stage_registration', 3000);
     if (!rateCheck.allowed) {
@@ -90,8 +90,8 @@ export default function Stages() {
 
     try {
       const sanitized = sanitizeFormRecord(stageFormData);
-      const combinedNote = sanitized.payment_mode 
-        ? `[Mode de paiement: ${sanitized.payment_mode}] ${sanitized.note || ''}`.trim() 
+      const combinedNote = sanitized.payment_mode
+        ? `[Mode de paiement: ${sanitized.payment_mode}] ${sanitized.note || ''}`.trim()
         : sanitized.note;
 
       // Save to Supabase Table 'stages_inscriptions'
@@ -209,12 +209,12 @@ export default function Stages() {
 
   return (
     <div style={{ flex: 1, marginTop: '80px', background: '#f8f9fa', minHeight: '100vh' }}>
-      
+
       {/* Page Header */}
-      <section 
-        className="section-padding bg-black text-white" 
-        style={{ 
-          textAlign: 'center', 
+      <section
+        className="section-padding bg-black text-white"
+        style={{
+          textAlign: 'center',
           padding: '120px 0 80px',
           background: `linear-gradient(rgba(17,17,17,0.7), rgba(17,17,17,0.9)), url(${siteContent.stages_hero_bg || '/uploads/site-data-stages_hero_bg.webp'}) center/cover no-repeat`
         }}
@@ -228,12 +228,12 @@ export default function Stages() {
 
       {/* Main Container */}
       <div className="container" style={{ padding: '4rem var(--sp-lg)' }}>
-        
+
         <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.2fr', gap: '3rem', alignItems: 'start' }}>
-          
+
           {/* Left Column: Stage Info & Pre-inscription */}
           <div>
-            
+
             {/* 1. Informations sur les Stages (Dynamiques) */}
             <section style={{ marginBottom: '4rem' }}>
               <h2 style={sectionTitleStyle}>Prochains Stages de Vacances</h2>
@@ -248,8 +248,8 @@ export default function Stages() {
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                   {stages.map((camp, i) => (
-                    <motion.div 
-                      key={camp.id || i} 
+                    <motion.div
+                      key={camp.id || i}
                       style={{ background: 'white', padding: '2rem', borderRadius: '12px', boxShadow: '0 5px 15px rgba(0,0,0,0.02)', border: '1px solid #eee', borderLeft: '5px solid var(--clr-primary)' }}
                       whileHover={{ y: -3 }}
                     >
@@ -272,7 +272,7 @@ export default function Stages() {
             {/* 2. Formulaire de Pré-inscription */}
             <section style={{ background: 'white', padding: '3rem', borderRadius: '16px', border: '1px solid #eee', boxShadow: '0 8px 30px rgba(0,0,0,0.03)' }}>
               <h2 style={sectionTitleStyle}>Formulaire de Pré-inscription</h2>
-              
+
               {stageSubmitted ? (
                 <div style={{ textAlign: 'center', padding: '3rem 0', color: '#155724' }}>
                   <CheckCircle size={64} color="green" style={{ margin: '0 auto 1.5rem' }} />
@@ -370,10 +370,10 @@ export default function Stages() {
                     <textarea name="note" value={stageFormData.note} onChange={handleStageChange} style={{ ...inputStyle, minHeight: '100px' }} placeholder="Allergies, niveau de pratique, attentes..." />
                   </div>
 
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     disabled={isStageSubmitting}
-                    className="btn btn-primary" 
+                    className="btn btn-primary"
                     style={{ width: '100%', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
                   >
                     {isStageSubmitting ? (
@@ -453,10 +453,10 @@ export default function Stages() {
                       <option value="Autre">Autre demande</option>
                     </select>
                   </div>
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     disabled={isRdvSubmitting}
-                    className="btn btn-outline" 
+                    className="btn btn-outline"
                     style={{ width: '100%', borderColor: 'var(--clr-primary)', color: 'var(--clr-primary)', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                   >
                     {isRdvSubmitting ? (

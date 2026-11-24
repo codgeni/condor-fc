@@ -16,8 +16,8 @@ export default function Footer() {
     });
   }, []);
 
-  // Hide public footer in admin dashboard
-  if (pathname?.startsWith('/admin')) {
+  // Hide public footer in admin dashboard and closed site page
+  if (pathname?.startsWith('/admin') || pathname?.startsWith('/maintenance')) {
     return null;
   }
 
