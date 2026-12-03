@@ -1,13 +1,11 @@
 "use client";
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { MapPin, Phone, Mail, MessageSquare } from 'lucide-react';
 import { fetchSiteContent, SiteContent, DEFAULT_SITE_CONTENT } from '@/lib/dataService';
 
 export default function Footer() {
-  const pathname = usePathname();
   const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
 
   useEffect(() => {
@@ -15,11 +13,6 @@ export default function Footer() {
       if (data) setSiteContent(data);
     });
   }, []);
-
-  // Hide public footer in admin dashboard and closed site page
-  if (pathname?.startsWith('/admin') || pathname?.startsWith('/maintenance')) {
-    return null;
-  }
 
   return (
     <footer className="footer">

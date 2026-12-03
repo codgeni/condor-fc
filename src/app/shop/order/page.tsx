@@ -235,13 +235,35 @@ function OrderFormContent() {
             </div>
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <a
+                href={`https://wa.me/50946055757?text=${encodeURIComponent(
+                  [
+                    'COMMANDE BOUTIQUE - CONDOR FC',
+                    `Client: ${submittedOrder.customer_name}`,
+                    `Téléphone: ${submittedOrder.customer_phone}`,
+                    `Article: ${submittedOrder.product_title}`,
+                    `Taille: ${submittedOrder.size} | Quantité: ${submittedOrder.quantity}`,
+                    submittedOrder.flocage_name ? `Flocage nom: ${submittedOrder.flocage_name}` : '',
+                    submittedOrder.flocage_number ? `Flocage numéro: #${submittedOrder.flocage_number}` : '',
+                    submittedOrder.delivery_address ? `Zone/Adresse: ${submittedOrder.delivery_address}` : '',
+                    submittedOrder.notes ? `Remarques: ${submittedOrder.notes}` : ''
+                  ].filter(Boolean).join('\n')
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+                style={{ padding: '12px 28px', borderRadius: '10px', fontWeight: '700', fontSize: '0.95rem', textDecoration: 'none' }}
+              >
+                Envoyer sur WhatsApp
+              </a>
+
               <button
                 onClick={() => {
                   setSubmittedOrder(null);
                   router.push('/shop');
                 }}
-                className="btn btn-primary"
-                style={{ padding: '12px 28px', borderRadius: '10px', fontWeight: '700', fontSize: '0.95rem' }}
+                className="btn btn-outline"
+                style={{ padding: '12px 28px', borderRadius: '10px', fontWeight: '700', fontSize: '0.95rem', color: '#0f172a', borderColor: '#cbd5e1' }}
               >
                 Retourner à la boutique
               </button>

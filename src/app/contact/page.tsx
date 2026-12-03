@@ -2,8 +2,7 @@
  
 import { motion } from 'framer-motion';
 import { useState, useEffect, useRef } from 'react';
-import { Award, Send, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
-import { supabase } from '@/lib/supabaseClient';
+import { Award, Send, AlertTriangle, Loader2, MessageSquare, Mail } from 'lucide-react';
 import { 
   sanitizeFormRecord, 
   checkRateLimit, 
@@ -59,6 +58,7 @@ export default function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submittedSummary, setSubmittedSummary] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -211,52 +211,23 @@ export default function Contact() {
       sanitizedData.dateSoumission = dateSoumissionFormatted;
       sanitizedData.submittedAt = nowIso;
 
-      // 4. Enregistrement sécurisé dans Supabase
-      const { error } = await supabase.from('inscriptions').insert({
-        enfant_nom: sanitizedData.enfantNom,
-        enfant_prenom: sanitizedData.enfantPrenom,
-        enfant_dob: sanitizedData.enfantDateNaissance,
-        parent_nom: sanitizedData.parentNom,
-        parent_prenom: sanitizedData.parentPrenom,
-        parent_tel: sanitizedData.parentTelephones,
-        parent_email: sanitizedData.parentCourriel,
-        created_at: nowIso,
-        form_data: sanitizedData
-      });
-
-      if (error) {
-        console.error("Erreur Supabase lors de l'enregistrement de l'inscription:", error);
-        setFormErrors(["Une erreur est survenue lors de l'enregistrement de votre inscription sur nos serveurs. Veuillez vérifier vos données et réessayer."]);
-        setIsSubmitting(false);
-        return;
-      }
-      
+      // 4. Préparation du récapitulatif pour transmission directe (WhatsApp / Courriel)
+      const summaryLines = [
+        'NOUVELLE INSCRIPTION - CONDOR ÉCOLE DE FOOTBALL',
+        `Date: ${dateSoumissionFormatted}`,
+        `Enfant: ${sanitizedData.enfantPrenom} ${sanitizedData.enfantNom} (${sanitizedData.enfantSexe})`,
+        `Date de naissance: ${sanitizedData.enfantDateNaissance}`,
+        `Adresse enfant: ${sanitizedData.enfantAdresse}`,
+        `Parent/Tuteur: ${sanitizedData.parentPrenom} ${sanitizedData.parentNom}`,
+        `Tél Parent: ${sanitizedData.parentTelephones} | WhatsApp: ${sanitizedData.parentWhatsapp}`,
+        `Courriel Parent: ${sanitizedData.parentCourriel}`,
+        `Urgence: ${sanitizedData.urgencePrenom} ${sanitizedData.urgenceNom} (${sanitizedData.urgenceLien}) - ${sanitizedData.urgenceTelephones}`,
+        `Plan choisi: ${sanitizedData.planAdhesion}`,
+        `Signature: ${sanitizedData.signatureParent} (${dateSignatureFormatted})`,
+      ];
+      setSubmittedSummary(summaryLines.join('\n'));
       setSubmitted(true);
-      showConfirmed("Votre dossier d'inscription annuelle a été enregistré et transmis avec succès !", "CONFIRMÉ");
-      setTimeout(() => {
-        setSubmitted(false);
-        setFormData({
-          connuPar: '', connuAutre: '',
-          enfantNom: '', enfantPrenom: '', enfantDateNaissance: '', enfantSexe: '', enfantTelephones: '', enfantAdresse: '',
-          parentNom: '', parentPrenom: '', parentWhatsapp: '', parentTelephones: '', parentNIF: '', parentCourriel: '', parentAdresse: '',
-          urgenceNom: '', urgencePrenom: '', urgenceWhatsapp: '', urgenceTelephones: '', urgenceLien: '', urgenceCourriel: '', urgenceAdresse: '',
-          ecoleClassique: '', niveauClasse: '', ecoleClub: '', position: '', duree: '', ageDebut: '',
-          tailleMaillot: '', tailleShort: '', taillePoitrine: '', tailleEpaule: '', tailleLongueur: '', tailleHauteur: '', tailleHanche: '', taille: '', pointure: '', uniformeDesire: '', uniformeTrouve: '',
-          planAdhesion: '',
-          allergies: '', asthme: '', medicaments: '', medecinNom: '', preoccupation: '', medecinTel: '', medecinWhatsapp: '', causeAllergie: '',
-          autorisationUrgence: '',
-          consentementLuApprouve: false,
-          consentementTarifs: false,
-          consentementCertificat: false,
-          autoriseRecuperer: '',
-          nifRecuperer: '',
-          rentrerSeul: false,
-          signatureParent: '',
-          dateSignature: '',
-          dateSoumission: '',
-          submittedAt: '',
-        });
-      }, 5000);
+      showConfirmed("Votre dossier d'inscription a été validé ! Envoyez-le au secrétariat via WhatsApp ou courriel.", "CONFIRMÉ");
     } catch (err: any) {
       setFormErrors([err?.message || "Une erreur inattendue s'est produite lors de la transmission."]);
     } finally {
@@ -330,11 +301,39 @@ export default function Contact() {
               >
                 <Award size={72} color="var(--clr-primary)" style={{ margin: '0 auto 1.5rem', animation: 'bounce 2s infinite' }} />
                 <h3 style={{ fontSize: '2.5rem', marginBottom: '15px', color: 'var(--clr-primary)' }}>
-                  {siteContent.inscr_success_title || "Inscription Enregistrée !"}
+                  {siteContent.inscr_success_title || "Inscription Préparée !"}
                 </h3>
-                <p style={{ color: '#ccc', fontSize: '1.2rem' }}>
-                  {siteContent.inscr_success_desc || "Votre dossier a été transmis avec succès. Notre équipe administrative traitera votre demande dans les plus brefs délais."}
+                <p style={{ color: '#ccc', fontSize: '1.15rem', marginBottom: '2rem' }}>
+                  {siteContent.inscr_success_desc || "Votre dossier est prêt. Transmettez-le directement au secrétariat via WhatsApp ou par courriel ci-dessous."}
                 </p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+                  <a
+                    href={`https://wa.me/50948777143?text=${encodeURIComponent(submittedSummary)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
+                  >
+                    <MessageSquare size={18} /> Envoyer via WhatsApp
+                  </a>
+                  <a
+                    href={`mailto:condorecoledefootball@gmail.com?subject=${encodeURIComponent('Inscription Condor École de Football')}&body=${encodeURIComponent(submittedSummary)}`}
+                    className="btn btn-outline"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
+                  >
+                    <Mail size={18} /> Envoyer par Courriel
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setSubmittedSummary('');
+                  }}
+                  style={{ background: 'transparent', border: 'none', color: '#aaa', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.9rem' }}
+                >
+                  Remplir une autre inscription
+                </button>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit}>

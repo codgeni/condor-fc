@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { supabase } from '@/lib/supabaseClient';
-import { getLocalItem, setLocalItem } from '@/lib/dataService';
 
 const DEFAULT_SLIDES = [
   '/uploads/slide-16.jpg',
@@ -19,59 +17,20 @@ const DEFAULT_SLIDES = [
   '/slides/slide_1.jpg',
   '/slides/slide_6.jpg',
   '/slides/slide_7.jpg',
-  '/slides/slide_4.jpg'
+  '/slides/slide_4.jpg',
 ];
 
 export default function HeroSlider() {
-  const [slides, setSlides] = useState<string[]>(() => getLocalItem('home_slides', DEFAULT_SLIDES));
+  const slides = DEFAULT_SLIDES;
   const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    // Fetch slides from Supabase, filtering out any unwanted random AI images
-    const fetchSlides = async () => {
-      try {
-        const { data } = await supabase
-          .from('slides')
-          .select('url')
-          .order('created_at', { ascending: true });
-        if (data && data.length > 0) {
-          const validUrls = data
-            .map(s => s.url)
-            .filter(url => 
-              url && 
-              !url.includes('universe_bg') && 
-              !url.includes('soccer.png') && 
-              !url.includes('trophy_moment') && 
-              !url.includes('stadium_hero')
-            );
-
-          if (validUrls.length > 0) {
-            setSlides(validUrls);
-            setLocalItem('home_slides', validUrls);
-          } else {
-            setSlides(DEFAULT_SLIDES);
-          }
-        } else {
-          setSlides(DEFAULT_SLIDES);
-        }
-      } catch (err) {
-        setSlides(DEFAULT_SLIDES);
-      }
-    };
-    fetchSlides();
-  }, []);
 
   useEffect(() => {
     if (slides.length <= 1) return;
     const timer = setInterval(() => {
-      handleNext();
+      setCurrentIndex(prev => (prev + 1) % slides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [currentIndex, slides]);
-
-  const handleNext = () => {
-    setCurrentIndex(prev => (prev + 1) % slides.length);
-  };
+  }, [slides.length]);
 
   if (slides.length === 0) return null;
 

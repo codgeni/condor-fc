@@ -2,8 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { Calendar, Phone, Mail, MapPin, CheckCircle, Clock, User, PhoneCall, AlertTriangle, Loader2, Award } from 'lucide-react';
-import { supabase } from '@/lib/supabaseClient';
+import { Calendar, Phone, Mail, MapPin, CheckCircle, Clock, User, PhoneCall, AlertTriangle, Loader2, Award, MessageSquare } from 'lucide-react';
 import { fetchStages, StageSession, fetchSiteContent, SiteContent, DEFAULT_SITE_CONTENT, getInitialStages, getInitialSiteContent } from '@/lib/dataService';
 import {
   sanitizeFormRecord,
@@ -27,7 +26,9 @@ export default function Stages() {
   });
 
   const [stageSubmitted, setStageSubmitted] = useState(false);
+  const [stageSummary, setStageSummary] = useState('');
   const [rdvSubmitted, setRdvSubmitted] = useState(false);
+  const [rdvSummary, setRdvSummary] = useState('');
   const [stageErrors, setStageErrors] = useState<string[]>([]);
   const [rdvErrors, setRdvErrors] = useState<string[]>([]);
   const [isStageSubmitting, setIsStageSubmitting] = useState(false);
@@ -94,30 +95,18 @@ export default function Stages() {
         ? `[Mode de paiement: ${sanitized.payment_mode}] ${sanitized.note || ''}`.trim()
         : sanitized.note;
 
-      // Save to Supabase Table 'stages_inscriptions'
-      const { error } = await supabase.from('stages_inscriptions').insert({
-        nom: sanitized.nom,
-        prenom: sanitized.prenom,
-        dob: sanitized.dob,
-        tel: sanitized.tel,
-        stage: sanitized.stage,
-        note: combinedNote,
-        photo: sanitized.photo
-      });
+      const summary = [
+        'PRÉ-INSCRIPTION STAGE - CONDOR FC',
+        `Enfant: ${sanitized.prenom} ${sanitized.nom}`,
+        `Date de naissance: ${sanitized.dob}`,
+        `Téléphone: ${sanitized.tel}`,
+        `Session: ${sanitized.stage}`,
+        combinedNote ? `Note: ${combinedNote}` : ''
+      ].filter(Boolean).join('\n');
 
-      if (error) {
-        console.error('Error submitting stage registration:', error);
-        setStageErrors(["Une erreur est survenue lors de l'envoi de la pré-inscription. Veuillez réessayer."]);
-        setIsStageSubmitting(false);
-        return;
-      }
-
+      setStageSummary(summary);
       setStageSubmitted(true);
-      showConfirmed("Votre pré-inscription au stage a été transmise avec succès au secrétariat !", "CONFIRMÉ");
-      setTimeout(() => {
-        setStageSubmitted(false);
-        setStageFormData({ nom: '', prenom: '', dob: '', tel: '', photo: '', stage: '', payment_mode: 'Paiement Direct (Comptant / Virement)', note: '' });
-      }, 4000);
+      showConfirmed("Votre pré-inscription est prête ! Envoyez-la directement au secrétariat via WhatsApp ou courriel.", "CONFIRMÉ");
     } catch (err: any) {
       setStageErrors([err?.message || "Une erreur inattendue est survenue."]);
     } finally {
@@ -164,29 +153,18 @@ export default function Stages() {
     try {
       const sanitized = sanitizeFormRecord(rdvFormData);
 
-      // Save to Supabase Table 'appointments'
-      const { error } = await supabase.from('appointments').insert({
-        parent_nom: sanitized.parentNom,
-        enfant_nom: sanitized.enfantNom,
-        tel: sanitized.tel,
-        date: sanitized.date,
-        heure: sanitized.heure,
-        raison: sanitized.raison
-      });
+      const summary = [
+        'DEMANDE DE RENDEZ-VOUS - CONDOR FC',
+        `Parent: ${sanitized.parentNom}`,
+        `Enfant: ${sanitized.enfantNom}`,
+        `Téléphone: ${sanitized.tel}`,
+        `Date souhaitée: ${sanitized.date} à ${sanitized.heure}`,
+        `Motif: ${sanitized.raison}`
+      ].join('\n');
 
-      if (error) {
-        console.error('Error booking appointment:', error);
-        setRdvErrors(["Une erreur est survenue lors de la prise de rendez-vous. Veuillez réessayer."]);
-        setIsRdvSubmitting(false);
-        return;
-      }
-
+      setRdvSummary(summary);
       setRdvSubmitted(true);
-      showConfirmed("Votre rendez-vous administratif a été enregistré avec succès !", "CONFIRMÉ");
-      setTimeout(() => {
-        setRdvSubmitted(false);
-        setRdvFormData({ parentNom: '', enfantNom: '', tel: '', date: '', heure: '', raison: 'Inscription académique' });
-      }, 4000);
+      showConfirmed("Votre demande de rendez-vous est prête ! Envoyez-la au secrétariat via WhatsApp ou courriel.", "CONFIRMÉ");
     } catch (err: any) {
       setRdvErrors([err?.message || "Une erreur inattendue est survenue."]);
     } finally {
@@ -274,10 +252,38 @@ export default function Stages() {
               <h2 style={sectionTitleStyle}>Formulaire de Pré-inscription</h2>
 
               {stageSubmitted ? (
-                <div style={{ textAlign: 'center', padding: '3rem 0', color: '#155724' }}>
-                  <CheckCircle size={64} color="green" style={{ margin: '0 auto 1.5rem' }} />
-                  <h3>Demande de Pré-inscription Transmise !</h3>
-                  <p style={{ color: '#555', marginTop: '10px' }}>Le secrétariat du club étudiera votre demande et vous contactera très rapidement pour valider l'inscription.</p>
+                <div style={{ textAlign: 'center', padding: '2rem 0', color: '#155724' }}>
+                  <CheckCircle size={64} color="green" style={{ margin: '0 auto 1.2rem' }} />
+                  <h3>Demande de Pré-inscription Prête !</h3>
+                  <p style={{ color: '#555', margin: '10px 0 1.5rem' }}>Transmettez votre demande directement au secrétariat du club via WhatsApp ou courriel :</p>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '1.2rem' }}>
+                    <a
+                      href={`https://wa.me/50948777143?text=${encodeURIComponent(stageSummary)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
+                    >
+                      <MessageSquare size={18} /> Envoyer via WhatsApp
+                    </a>
+                    <a
+                      href={`mailto:condorecoledefootball@gmail.com?subject=${encodeURIComponent('Pré-inscription Stage Condor FC')}&body=${encodeURIComponent(stageSummary)}`}
+                      className="btn btn-outline"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: '#111', borderColor: '#cbd5e1' }}
+                    >
+                      <Mail size={18} /> Envoyer par Courriel
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStageSubmitted(false);
+                      setStageSummary('');
+                    }}
+                    style={{ background: 'transparent', border: 'none', color: '#64748b', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.88rem' }}
+                  >
+                    Nouvelle pré-inscription
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleStageSubmit}>
@@ -402,10 +408,38 @@ export default function Stages() {
               </p>
 
               {rdvSubmitted ? (
-                <div style={{ textAlign: 'center', padding: '2rem 0', color: '#155724' }}>
+                <div style={{ textAlign: 'center', padding: '1.5rem 0', color: '#155724' }}>
                   <CheckCircle size={48} color="green" style={{ margin: '0 auto 1rem' }} />
-                  <h4>Rendez-vous Confirmé !</h4>
-                  <p style={{ color: '#555', fontSize: '0.9rem', marginTop: '5px' }}>Nous avons bien enregistré votre demande de rendez-vous.</p>
+                  <h4>Demande de Rendez-vous Prête !</h4>
+                  <p style={{ color: '#555', fontSize: '0.9rem', margin: '6px 0 1.2rem' }}>Envoyez votre créneau au secrétariat via WhatsApp ou courriel :</p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '1rem' }}>
+                    <a
+                      href={`https://wa.me/50948777143?text=${encodeURIComponent(rdvSummary)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary"
+                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', textDecoration: 'none' }}
+                    >
+                      <MessageSquare size={16} /> Confirmer sur WhatsApp
+                    </a>
+                    <a
+                      href={`mailto:condorecoledefootball@gmail.com?subject=${encodeURIComponent('Rendez-vous Administratif Condor FC')}&body=${encodeURIComponent(rdvSummary)}`}
+                      className="btn btn-outline"
+                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', textDecoration: 'none', color: '#111', borderColor: '#cbd5e1' }}
+                    >
+                      <Mail size={16} /> Envoyer par Courriel
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRdvSubmitted(false);
+                      setRdvSummary('');
+                    }}
+                    style={{ background: 'transparent', border: 'none', color: '#64748b', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.85rem' }}
+                  >
+                    Modifier la demande
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleRdvSubmit}>

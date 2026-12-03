@@ -231,7 +231,7 @@ export default function Teams() {
   return (
     <div style={{ flex: 1, marginTop: '80px', background: '#ffffff', color: '#0f172a' }}>
       
-      {/* Page Header (Haut de page avec l'image configurable dans l'Admin) */}
+      {/* Page Header */}
       <section 
         className="section-padding bg-black text-white" 
         style={{ 
@@ -292,7 +292,7 @@ export default function Teams() {
                 Aucun joueur enregistré dans la catégorie "{selectedCategory}" pour le moment.
               </h3>
               <p style={{ color: '#64748b', fontSize: '1rem', maxWidth: '550px', margin: '0 auto 1.5rem' }}>
-                Les fiches des joueurs de cette unité seront publiées très prochainement. Vous pouvez configurer ou ajouter des joueurs depuis le panneau d'administration.
+                Les fiches des joueurs de cette unité seront publiées très prochainement.
               </p>
             </div>
           ) : (

@@ -6,9 +6,8 @@ import { playersDB } from '@/lib/playersDB';
 import { Trophy, Activity, Medal, User, Award, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabaseClient';
 import { ChaleChaleTripleCup, FlagDaySilverCup, RealMadridStarShield } from '@/components/Trophies';
-import { fetchMergedPlayers, getDeletedPlayerIds, getInitialPlayers } from '@/lib/dataService';
+import { fetchMergedPlayers, getInitialPlayers } from '@/lib/dataService';
 
 export default function PlayerPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);

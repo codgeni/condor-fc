@@ -3,7 +3,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, X, Calendar, Layers, Eye } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
-import { supabase } from '@/lib/supabaseClient';
 import { fetchSiteContent, SiteContent, DEFAULT_SITE_CONTENT, fetchNews, getInitialNews, getInitialSiteContent } from '@/lib/dataService';
 import { formatRelativeTime } from '@/lib/timeUtils';
 

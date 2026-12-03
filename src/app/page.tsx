@@ -15,7 +15,6 @@ import {
   getInitialTrophies, getInitialSiteContent, getInitialMatch,
   getInitialVideos, getInitialNews, getInitialPlayers
 } from '@/lib/dataService';
-import { supabase } from '@/lib/supabaseClient';
 import { formatRelativeTime } from '@/lib/timeUtils';
 import { 
   ChaleChaleTripleCup, 
@@ -212,7 +211,7 @@ export default function Home() {
                 </p>
               </div>
             ) : (
-              /* Match(s) Officiel(s) Réellement Configuré(s) par l'Admin */
+              /* Match(s) Officiel(s) Configuré(s) */
               <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1.8rem' }}>
                 {activeMatches.length > 1 && (
                   <div style={{
